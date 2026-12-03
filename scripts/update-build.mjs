@@ -19,7 +19,8 @@ const output = (name, value) => {
 };
 
 async function accessToken() {
-  const key = JSON.parse(process.env.GDRIVE_SA_KEY ?? '');
+  if (!process.env.GDRIVE_SA_KEY) throw new Error('GDRIVE_SA_KEY is not set. Add the tasks-bot JSON key as a repo secret.');
+  const key = JSON.parse(process.env.GDRIVE_SA_KEY);
   const now = Math.floor(Date.now() / 1000);
   const encode = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
   const unsigned = `${encode({ alg: 'RS256', typ: 'JWT' })}.${encode({
