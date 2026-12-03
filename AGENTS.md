@@ -50,6 +50,7 @@ Read README.md and CONTRIBUTING.md first; they cover how the site works. This fi
 
 - The Play page always points to the most recent upload in the Drive folder Lost Faith > Build (folder id `1nWqjMt829JlNEMhNRGEwUN8CkJeH4gl6`). Pick it by upload (created) date, not by the version or date in the file name, which aren't reliable.
 - Check that the file is shared as "Anyone with the link" before linking it.
+- `.github/workflows/update-build.yml` does this every hour (`scripts/update-build.mjs`): it picks the newest non-macOS upload, skips it while it isn't shared publicly (and opens a `build-sharing` issue), and otherwise updates `src/site.ts`, commits and deploys. It signs in as the `tasks-bot` service account through the `GDRIVE_SA_KEY` repo secret. Updating the build by hand still works; the workflow just catches up.
 
 ## Code style
 

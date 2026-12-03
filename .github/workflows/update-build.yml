@@ -1,0 +1,64 @@
+name: Update build
+
+# Points the Play page at the newest Windows build in Lost Faith > Build on Drive (see scripts/update-build.mjs).
+# Needs the repo secret GDRIVE_SA_KEY: a JSON key for the tasks-bot service account, which can read the folder.
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: update-build
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.update.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - id: update
+        env:
+          GDRIVE_SA_KEY: ${{ secrets.GDRIVE_SA_KEY }}
+        run: |
+          node scripts/update-build.mjs
+          if [ "$(grep -c '^changed=true' "$GITHUB_OUTPUT" || true)" != 0 ]; then
+            date=$(sed -n 's/^date=//p' "$GITHUB_OUTPUT")
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -qam "Point the Play page at the $date build"
+            git push
+          fi
+
+      # One open issue while the newest build isn't shared publicly; closed once the Play page catches up.
+      - name: Report sharing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UNSHARED: ${{ steps.update.outputs.unshared }}
+        run: |
+          gh label create build-sharing --color B60205 --description "The newest build isn't shared publicly" 2>/dev/null || true
+          number=$(gh issue list --label build-sharing --state open --json number --jq '.[0].number')
+          if [ -n "$UNSHARED" ] && [ -z "$number" ]; then
+            gh issue create --title "Newest build isn't shared publicly" --label build-sharing \
+              --body "The newest build in Lost Faith > Build, \`$UNSHARED\`, isn't shared as \"Anyone with the link\", so the Play page still points at the previous build. Share it and the Play page updates within the hour."
+          elif [ -z "$UNSHARED" ] && [ -n "$number" ]; then
+            gh issue close "$number" --comment "The Play page now points at the newest build."
+          fi
+
+  # Pushes made by this workflow don't start other workflows, so it runs the deploy itself.
+  deploy:
+    needs: check
+    if: needs.check.outputs.changed == 'true'
+    uses: ./.github/workflows/deploy.yml
+    with:
+      ref: main

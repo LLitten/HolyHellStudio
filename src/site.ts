@@ -16,6 +16,7 @@ export const site = {
   // not the file name). It must be shared as "Anyone with the link"; the id is in its share link
   // (drive.google.com/file/d/<id>/view).
   // Set to null to hide the Download page's button and the home page link.
+  // .github/workflows/update-build.yml keeps this up to date every hour.
   build: {
     version: '0.3.2',
     date: '2026-11-23',
