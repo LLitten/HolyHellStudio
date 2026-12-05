@@ -19,9 +19,9 @@ export const site = {
   // .github/workflows/update-build.yml keeps this up to date every hour.
   build: {
     version: '0.3.2',
-    date: '2026-12-01',
-    size: '198 MB',
-    driveId: '1WgBXAVdxRnajMZYzYOp6PtbXJqQHV-do',
+    date: '2026-12-05',
+    size: '204 MB',
+    driveId: '1VjvkF1PeGUh-Xttk0Udic1S6SOqaKdF9',
   } as { version: string; date: string; size: string; driveId: string } | null,
 
   // Demo feedback form (the "send" link from Google Forms), used on every language's Play page.
